@@ -1,1 +1,1 @@
-# Gewgrafia-St-2
+# Gewgrafia-St
