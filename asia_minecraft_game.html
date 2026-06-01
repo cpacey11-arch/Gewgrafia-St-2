@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ασία Quest 🌏</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap');
+
+  :root {
+    --grass: #5d8a3c;
+    --dirt: #8B5E3C;
+    --stone: #7a7a7a;
+    --sand: #d4b483;
+    --water: #3a7fc1;
+    --wood: #a0642a;
+    --sky: #87CEEB;
+    --pixel: #1a1a1a;
+    --gold: #FFD700;
+    --green-dark: #2d5a1b;
+    --red: #c0392b;
+    --emerald: #27ae60;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; image-rendering: pixelated; }
+
+  body {
+    background: #1a0a00;
+    font-family: 'Press Start 2P', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== PIXEL BORDER MIXIN ===== */
+  .pixel-box {
+    border: 4px solid #000;
+    box-shadow: inset -4px -4px 0 rgba(0,0,0,0.4), inset 4px 4px 0 rgba(255,255,255,0.15);
+  }
+
+  /* ===== SKY BACKGROUND ===== */
+  #game-world {
+    background: linear-gradient(180deg, #1a6b8a 0%, #87CEEB 40%, #87CEEB 70%, var(--grass) 70%, var(--grass) 80%, var(--dirt) 80%);
+    min-height: 100vh;
+    position: relative;
+    padding: 10px;
+  }
+
+  /* Pixel clouds */
+  .cloud {
+    position: absolute;
+    background: white;
+    animation: floatCloud 20s linear infinite;
+    opacity: 0.85;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: white;
+  }
+  .cloud1 { width:48px; height:16px; top:60px; left:-60px; animation-duration:25s; }
+  .cloud1::before { width:24px; height:16px; top:-12px; left:8px; }
+  .cloud2 { width:64px; height:16px; top:100px; left:-80px; animation-duration:18s; animation-delay:-8s; }
+  .cloud2::before { width:32px; height:16px; top:-12px; left:12px; }
+  .cloud3 { width:40px; height:16px; top:40px; left:-50px; animation-duration:30s; animation-delay:-15s; }
+  .cloud3::before { width:20px; height:16px; top:-12px; left:6px; }
+
+  @keyframes floatCloud { from { left: -100px; } to { left: 110%; } }
+
+  /* ===== TITLE SCREEN ===== */
+  #title-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #0d2137 0%, #1a6b8a 50%, #2d8a3c 50%, #1a5c20 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pixel-sun {
+    width: 48px; height: 48px;
+    background: var(--gold);
+    position: absolute; top: 30px; right: 60px;
+    box-shadow: 0 0 0 8px #ffeb3b33;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 8px #ffeb3b33} 50%{box-shadow:0 0 0 16px #ffeb3b22} }
+
+  .title-logo {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(18px, 5vw, 28px);
+    color: var(--gold);
+    text-shadow: 4px 4px 0 #8B6914, -2px -2px 0 #000;
+    text-align: center;
+    line-height: 1.8;
+    margin-bottom: 10px;
+    animation: titleBob 1.5s ease-in-out infinite;
+  }
+  @keyframes titleBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+  .title-sub {
+    font-family: 'VT323', monospace;
+    font-size: clamp(20px, 4vw, 28px);
+    color: #a8e6a3;
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  /* Pixel ground decoration */
+  .pixel-ground {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 80px;
+    background: repeating-linear-gradient(90deg, #2d5a1b 0px, #2d5a1b 16px, #5d8a3c 16px, #5d8a3c 32px);
+  }
+  .pixel-tree {
+    position: absolute;
+    bottom: 80px;
+  }
+  .tree-trunk { width:16px; height:24px; background:#8B5E3C; }
+  .tree-leaves { width:40px; height:40px; background:#27ae60; margin-left:-12px; margin-top:-8px; }
+
+  /* ===== BUTTONS ===== */
+  .btn-pixel {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    background: var(--emerald);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    cursor: pointer;
+    display: block;
+    margin: 8px auto;
+    width: 240px;
+    text-align: center;
+    box-shadow: 0 6px 0 #1a6b3c, inset 0 2px 0 rgba(255,255,255,0.2);
+    transition: transform 0.1s, box-shadow 0.1s;
+    line-height: 1.6;
+  }
+  .btn-pixel:hover { transform: translateY(2px); box-shadow: 0 4px 0 #1a6b3c; }
+  .btn-pixel:active { transform: translateY(6px); box-shadow: 0 0px 0 #1a6b3c; }
+  .btn-pixel.red { background: var(--red); box-shadow: 0 6px 0 #7b1e1e; }
+  .btn-pixel.red:hover { box-shadow: 0 4px 0 #7b1e1e; }
+  .btn-pixel.gold { background: #e6ac00; color: #1a1a1a; box-shadow: 0 6px 0 #8B6914; }
+  .btn-pixel.gold:hover { box-shadow: 0 4px 0 #8B6914; }
+  .btn-pixel.blue { background: #2980b9; box-shadow: 0 6px 0 #1a5276; }
+  .btn-pixel.blue:hover { box-shadow: 0 4px 0 #1a5276; }
+
+  /* ===== MAP SCREEN ===== */
+  #map-screen {
+    display: none;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #1a6b8a 0%, #87CEEB 35%, #d4b483 35%, #d4b483 45%, #5d8a3c 45%);
+    padding: 10px;
+  }
+
+  .hud {
+    background: rgba(0,0,0,0.85);
+    color: var(--gold);
+    font-size: 8px;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    border: 3px solid #555;
+  }
+
+  .hud-hearts span { color: #e74c3c; font-size: 14px; }
+  .hud-xp { color: #a8e6a3; }
+
+  .map-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: white;
+    text-align: center;
+    margin: 6px 0 12px;
+    text-shadow: 2px 2px 0 #000;
+  }
+
+  .regions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    max-width: 480px;
+    margin: 0 auto;
+    padding-bottom: 20px;
+  }
+
+  .region-block {
+    border: 4px solid #000;
+    padding: 10px 8px;
+    cursor: pointer;
+    text-align: center;
+    position: relative;
+    transition: transform 0.1s;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.5);
+  }
+  .region-block:hover { transform: translateY(-2px); }
+  .region-block:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.5); }
+
+  .region-block.voria  { background: linear-gradient(135deg, #b0c4de, #708090); }
+  .region-block.ditiki { background: linear-gradient(135deg, #d4956a, #c1440e); }
+  .region-block.kentr  { background: linear-gradient(135deg, #c9b99a, #8B7355); }
+  .region-block.notia  { background: linear-gradient(135deg, #90ee90, #228B22); }
+  .region-block.anato  { background: linear-gradient(135deg, #ffd700, #ff8c00); }
+  .region-block.notian { background: linear-gradient(135deg, #20b2aa, #008080); }
+  .region-block.identity { background: linear-gradient(135deg, #9b59b6, #6c3483); }
+  .region-block.oceans  { background: linear-gradient(135deg, #3a7fc1, #1a4a7a); }
+
+  .region-icon { font-size: 24px; display: block; margin-bottom: 4px; }
+  .region-name {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: white;
+    text-shadow: 1px 1px 0 #000;
+    line-height: 1.5;
+  }
+  .region-lock { font-size: 18px; position: absolute; top: 4px; right: 4px; }
+  .region-done { font-size: 14px; position: absolute; top: 4px; right: 4px; color: #FFD700; }
+
+  /* ===== QUIZ SCREEN ===== */
+  #quiz-screen {
+    display: none;
+    min-height: 100vh;
+    background: #1a1a2e;
+    padding: 10px;
+  }
+
+  .quiz-header {
+    background: #16213e;
+    border: 3px solid var(--gold);
+    padding: 10px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .quiz-header .topic {
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    color: var(--gold);
+  }
+
+  .quiz-question-box {
+    background: #0f3460;
+    border: 4px solid #e94560;
+    padding: 14px;
+    margin: 10px 0;
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    color: white;
+    line-height: 1.5;
+    min-height: 80px;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0;
+  }
+
+  .option-btn {
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    background: #1a1a4e;
+    color: white;
+    border: 3px solid #4a4a8e;
+    padding: 10px 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+  .option-btn:hover { background: #2a2a6e; border-color: var(--gold); }
+  .option-btn.correct { background: #1a5c2a; border-color: #27ae60; color: #a8e6a3; }
+  .option-btn.wrong { background: #5c1a1a; border-color: #c0392b; color: #f1a1a1; }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    padding: 10px;
+    text-align: center;
+    min-height: 44px;
+    line-height: 1.5;
+  }
+  .feedback-box.good { color: #27ae60; }
+  .feedback-box.bad  { color: #e74c3c; }
+
+  .progress-bar-wrap {
+    background: #333;
+    border: 2px solid #555;
+    height: 16px;
+    margin: 8px 0;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--gold);
+    transition: width 0.4s;
+  }
+
+  /* ===== INFO CARD SCREEN ===== */
+  #info-screen {
+    display: none;
+    min-height: 100vh;
+    background: #1a1000;
+    padding: 10px;
+  }
+
+  .info-card {
+    background: #2d1f00;
+    border: 4px solid var(--gold);
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: inset 0 0 20px rgba(255,215,0,0.05);
+  }
+
+  .info-card h2 {
+    font-size: 10px;
+    color: var(--gold);
+    margin-bottom: 12px;
+    border-bottom: 2px solid #555;
+    padding-bottom: 6px;
+  }
+
+  .info-row {
+    font-family: 'VT323', monospace;
+    font-size: 17px;
+    color: #ddd;
+    margin: 6px 0;
+    line-height: 1.5;
+    display: flex;
+    gap: 8px;
+  }
+  .info-row .label { color: var(--gold); min-width: 90px; flex-shrink: 0; }
+
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .tag {
+    background: #3a2800;
+    border: 2px solid #8B6914;
+    color: #ffd700;
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+    padding: 2px 6px;
+  }
+
+  /* ===== RESULT SCREEN ===== */
+  #result-screen {
+    display: none;
+    min-height: 100vh;
+    background: radial-gradient(circle, #1a3a00 0%, #000 100%);
+    padding: 20px 10px;
+    text-align: center;
+  }
+
+  .result-title {
+    font-size: clamp(14px, 4vw, 20px);
+    color: var(--gold);
+    margin-bottom: 16px;
+    text-shadow: 3px 3px 0 #000;
+    animation: titleBob 1.5s infinite;
+  }
+
+  .score-display {
+    font-family: 'VT323', monospace;
+    font-size: 40px;
+    color: white;
+    margin: 16px 0;
+  }
+
+  .stars { font-size: 36px; margin: 10px 0; }
+
+  .xp-gained {
+    font-family: 'VT323', monospace;
+    font-size: 22px;
+    color: #a8e6a3;
+    margin: 8px 0;
+  }
+
+  /* ===== TROPHY SCREEN ===== */
+  #trophy-screen {
+    display: none;
+    min-height: 100vh;
+    background: radial-gradient(circle, #1a0a00 0%, #000 100%);
+    padding: 20px 10px;
+    text-align: center;
+  }
+
+  .trophy-icon { font-size: 64px; animation: pulse 1.5s infinite; }
+
+  /* ===== SCREEN TRANSITIONS ===== */
+  .screen { animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* pixel sparkle */
+  @keyframes sparkle {
+    0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)}
+  }
+  .sparkle { animation: sparkle 0.8s ease-in-out infinite; display: inline-block; }
+
+  .footer-credit {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: #555;
+    text-align: center;
+    padding: 10px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== TITLE SCREEN ===== -->
+<div id="title-screen" class="screen">
+  <div class="pixel-sun"></div>
+  <div class="cloud cloud1"></div>
+  <div class="cloud cloud2"></div>
+  <div class="cloud cloud3"></div>
+
+  <div style="z-index:10;text-align:center;padding:20px;">
+    <div style="font-size:48px;margin-bottom:10px;">🌏</div>
+    <div class="title-logo">ΑΣΙΑ<br>QUEST</div>
+    <div class="title-sub">Κεφάλαια 34 &amp; 35<br>Γεωγραφία Στ΄ Δημοτικού</div>
+
+    <button class="btn-pixel gold" onclick="showScreen('map-screen')">▶ ΠΑΙΞΕ!</button>
+    <button class="btn-pixel blue" onclick="showInfoScreen()">📖 ΜΑΘΕ ΠΡΩΤΑ</button>
+  </div>
+
+  <div class="pixel-ground"></div>
+  <div class="pixel-tree" style="left:20px">
+    <div class="tree-leaves"></div>
+    <div class="tree-trunk"></div>
+  </div>
+  <div class="pixel-tree" style="right:30px">
+    <div class="tree-leaves" style="background:#1e8a40"></div>
+    <div class="tree-trunk"></div>
+  </div>
+
+  <div class="footer-credit" style="position:absolute;bottom:10px;width:100%;">© myspiderwebsite</div>
+</div>
+
+<!-- ===== INFO SCREEN ===== -->
+<div id="info-screen" class="screen" style="display:none">
+  <div style="background:#1a1000;padding:10px;min-height:100vh;">
+    <div class="info-card">
+      <h2>🌍 ΤΑΥΤΟΤΗΤΑ ΤΗΣ ΑΣΙΑΣ</h2>
+      <div class="info-row"><span class="label">Έκταση:</span><span>44.300.000 τ.χμ. (μεγαλύτερη ήπειρος)</span></div>
+      <div class="info-row"><span class="label">Πληθυσμός:</span><span>3.870.000.000 κάτοικοι</span></div>
+      <div class="info-row"><span class="label">Θέση:</span><span>Βόρεια ημισφαίριο, μεταξύ 10°Ν – 81°Β και 25°Α – 169°Δ</span></div>
+    </div>
+
+    <div class="info-card">
+      <h2>🌊 ΩΚΕΑΝΟΙ &amp; ΘΑΛΑΣΣΕΣ</h2>
+      <div class="tag-cloud">
+        <span class="tag">Ινδικός Ωκεανός</span>
+        <span class="tag">Ειρηνικός Ωκεανός</span>
+        <span class="tag">Αραβική Θάλασσα</span>
+        <span class="tag">Σινική Θάλασσα</span>
+        <span class="tag">Κίτρινη Θάλασσα</span>
+        <span class="tag">Ιαπωνική Θάλασσα</span>
+        <span class="tag">Βερίγγειος Θάλασσα</span>
+        <span class="tag">Βόρειος Παγωμένος Ωκεανός</span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h2>🏔️ ΟΡΗ &amp; ΟΡΟΠΕΔΙΑ</h2>
+      <div class="tag-cloud">
+        <span class="tag">Ιμαλάια (Έβερεστ)</span>
+        <span class="tag">Καρακορούμ-Κουέν Λουν</span>
+        <span class="tag">Τιέν Σαν</span>
+        <span class="tag">Ζάγκρος</span>
+        <span class="tag">Καύκασος</span>
+        <span class="tag">Ελμπρούζ</span>
+        <span class="tag">Αλτάια</span>
+        <span class="tag">Οροπέδιο Θιβέτ</span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h2>🏜️ ΠΕΔΙΑΔΕΣ &amp; ΕΡΗΜΟΙ</h2>
+      <div class="tag-cloud">
+        <span class="tag">Έρημος Γκόμπι</span>
+        <span class="tag">Τάκλα-Μακάν</span>
+        <span class="tag">Πεδιάδα Γάγγη</span>
+        <span class="tag">Πεδιάδα Ινδού</span>
+        <span class="tag">Σιβηρία (ασιατ. Ρωσία)</span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h2>🌊 ΠΟΤΑΜΟΙ &amp; ΛΙΜΝΕΣ</h2>
+      <div class="info-row"><span class="label">Ποταμοί:</span><span>Γιανγκ-Τσε-Γιανγκ, Χουάνγκ-Χο, Ινδός, Γάγγης, Τίγρης, Ευφράτης, Βραχμαπούτρα, Αμούρ, Λένα, Ομπ</span></div>
+      <div class="info-row"><span class="label">Λίμνες:</span><span>Βαϊκάλη, Αράλη, Μπαλκάς, Βαν, Κασπία (λίμνη)</span></div>
+    </div>
+
+    <div class="info-card">
+      <h2>🗺️ ΤΜΗΜΑΤΑ ΤΗΣ ΑΣΙΑΣ</h2>
+      <div class="info-row"><span class="label">Βόρεια:</span><span>Ασιατική Ρωσία (Σιβηρία)</span></div>
+      <div class="info-row"><span class="label">Δυτική (Μ.Α.):</span><span>Τουρκία, Συρία, Ιράκ, Λίβανος, Ισραήλ, Ιορδανία, Σαουδική Αραβία, Υεμένη, Ομάν, Εμιράτα, Κατάρ, Κουβέιτ, Ιράν, Μπαχρέιν</span></div>
+      <div class="info-row"><span class="label">Κεντρική:</span><span>Καζακστάν, Ουζμπεκιστάν, Τουρκμενιστάν, Τατζικιστάν, Κιργιστάν, Κεντρ. &amp; Β. Κίνα, Μογγολία</span></div>
+      <div class="info-row"><span class="label">Νότια:</span><span>Ινδία, Πακιστάν, Αφγανιστάν, Μπαγκλαντές, Νεπάλ, Μπουτάν, Σρι Λάνκα, Μαλδίβες</span></div>
+      <div class="info-row"><span class="label">Ανατολική:</span><span>Κίνα (ανατ.), Β.&amp;Ν. Κορέα, Ιαπωνία, Ταϊβάν</span></div>
+      <div class="info-row"><span class="label">ΝΑ Ασία:</span><span>Βιρμανία, Ταϊλάνδη, Βιετνάμ, Καμπότζη, Λάος, Μαλαισία, Σιγκαπούρη, Ινδονησία, Φιλιππίνες, Μπρούνεϊ</span></div>
+    </div>
+
+    <div class="info-card">
+      <h2>🏝️ ΧΕΡΣΟΝΗΣΟΙ &amp; ΝΗΣΙΑ</h2>
+      <div class="tag-cloud">
+        <span class="tag">Μικρά Ασία</span>
+        <span class="tag">Αραβική</span>
+        <span class="tag">Ινδική</span>
+        <span class="tag">Μαλαϊκή</span>
+        <span class="tag">Κορέας</span>
+        <span class="tag">Καμτσάτκα</span>
+        <span class="tag">Σρι Λάνκα</span>
+        <span class="tag">Σουμάτρα</span>
+        <span class="tag">Βόρνεο</span>
+        <span class="tag">Ιάβα</span>
+        <span class="tag">Ιαπωνία</span>
+        <span class="tag">Φιλιππίνες</span>
+        <span class="tag">Σαχαλίνη</span>
+      </div>
+    </div>
+
+    <button class="btn-pixel" onclick="showScreen('map-screen')" style="margin-top:16px;">🗺️ ΠΗΓΑΙΝΕ ΣΤΟΝ ΧΑΡΤΗ</button>
+    <button class="btn-pixel red" onclick="showScreen('title-screen')" style="margin-top:4px;">← ΠΙΣΩ</button>
+    <div class="footer-credit">© myspiderwebsite</div>
+  </div>
+</div>
+
+<!-- ===== MAP SCREEN ===== -->
+<div id="map-screen" class="screen" style="display:none">
+  <div class="cloud cloud1"></div>
+  <div class="cloud cloud2"></div>
+
+  <div class="hud">
+    <div class="hud-hearts">❤️ <span id="hud-hearts">3</span> ζωές</div>
+    <div class="hud-xp">⭐ XP: <span id="hud-xp">0</span></div>
+    <div style="color:#aaa;font-size:7px;">Κεφ. 34-35</div>
+  </div>
+
+  <div class="map-title">🗺️ ΕΠΙΛΕΞΕ ΠΕΡΙΟΧΗ</div>
+
+  <div class="regions-grid">
+    <div class="region-block identity" onclick="startQuiz('identity')">
+      <span class="region-icon">📋</span>
+      <span class="region-name">ΤΑΥΤΟΤΗΤΑ<br>ΑΣΙΑΣ</span>
+      <span id="done-identity" class="region-done" style="display:none">✔</span>
+    </div>
+    <div class="region-block oceans" onclick="startQuiz('oceans')">
+      <span class="region-icon">🌊</span>
+      <span class="region-name">ΩΚΕΑΝΟΙ &amp;<br>ΘΑΛΑΣΣΕΣ</span>
+      <span id="done-oceans" class="region-done" style="display:none">✔</span>
+    </div>
+    <div class="region-block voria" onclick="startQuiz('relief')">
+      <span class="region-icon">🏔️</span>
+      <span class="region-name">ΟΡΗ &amp;<br>ΠΟΤΑΜΟΙ</span>
+      <span id="done-relief" class="region-done" style="display:none">✔</span>
+    </div>
+    <div class="region-block kentr" onclick="startQuiz('regions')">
+      <span class="region-icon">🗺️</span>
+      <span class="region-name">ΤΜΗΜΑΤΑ<br>ΑΣΙΑΣ</span>
+      <span id="done-regions" class="region-done" style="display:none">✔</span>
+    </div>
+    <div class="region-block notia" onclick="startQuiz('countries')">
+      <span class="region-icon">🏳️</span>
+      <span class="region-name">ΚΡΑΤΗ<br>ΑΣΙΑΣ</span>
+      <span id="done-countries" class="region-done" style="display:none">✔</span>
+    </div>
+    <div class="region-block anato" onclick="startQuiz('mixed')">
+      <span class="region-icon">🎲</span>
+      <span class="region-name">ΜΙΚΤΕΣ<br>ΕΡΩΤΗΣΕΙΣ</span>
+      <span id="done-mixed" class="region-done" style="display:none">✔</span>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:6px;">
+    <button class="btn-pixel blue" onclick="showInfoScreen()">📖 ΔΙΑΒΑΣΕ ΤΗΝ ΥΛΗ</button>
+    <button class="btn-pixel red" onclick="showScreen('title-screen')" style="width:180px;font-size:8px;">← ΑΡΧΗ</button>
+  </div>
+  <div class="footer-credit">© myspiderwebsite</div>
+</div>
+
+<!-- ===== QUIZ SCREEN ===== -->
+<div id="quiz-screen" class="screen" style="display:none">
+  <div class="quiz-header">
+    <div class="topic" id="quiz-topic-label">📋 ΤΑΥΤΟΤΗΤΑ</div>
+    <div style="font-family:'VT323',monospace;font-size:18px;color:#aaa;">
+      <span id="q-current">1</span>/<span id="q-total">5</span>
+    </div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+
+  <div style="font-family:'VT323',monospace;font-size:16px;color:#888;margin:4px 0 6px;text-align:right;">
+    ❤️ <span id="q-hearts">3</span> &nbsp; ⭐ <span id="q-score">0</span>
+  </div>
+
+  <div class="quiz-question-box" id="question-text">Φόρτωση ερώτησης...</div>
+
+  <div class="quiz-options" id="options-container"></div>
+
+  <div class="feedback-box" id="feedback-box"></div>
+
+  <button class="btn-pixel" id="next-btn" style="display:none" onclick="nextQuestion()">ΕΠΟΜΕΝΗ ▶</button>
+  <button class="btn-pixel red" onclick="showScreen('map-screen')" style="width:160px;font-size:7px;margin-top:4px;">← ΧΑΡΤΗΣ</button>
+  <div class="footer-credit">© myspiderwebsite</div>
+</div>
+
+<!-- ===== RESULT SCREEN ===== -->
+<div id="result-screen" class="screen" style="display:none">
+  <div class="result-title" id="result-title">ΑΠΟΤΕΛΕΣΜΑ</div>
+  <div class="stars" id="result-stars">⭐⭐⭐</div>
+  <div class="score-display" id="result-score">0/5</div>
+  <div class="xp-gained" id="result-xp">+0 XP</div>
+  <div style="font-family:'VT323',monospace;font-size:18px;color:#ccc;margin:10px;line-height:1.6;" id="result-msg"></div>
+  <button class="btn-pixel gold" onclick="showScreen('map-screen')" style="margin-top:16px;">🗺️ ΧΑΡΤΗΣ</button>
+  <button class="btn-pixel" onclick="replayQuiz()" style="margin-top:6px;">🔄 ΠΑΛΙ</button>
+  <div class="footer-credit">© myspiderwebsite</div>
+</div>
+
+<!-- ===== TROPHY SCREEN ===== -->
+<div id="trophy-screen" class="screen" style="display:none">
+  <div style="padding:30px 10px;text-align:center;">
+    <div class="trophy-icon">🏆</div>
+    <div class="result-title" style="margin-top:16px;">ΣΥΓΧΑΡΗΤΗΡΙΑ!<br>ΟΛΟΚΛΗΡΩΣΕΣ ΤΑ ΠΑΝΤΑ!</div>
+    <div style="font-family:'VT323',monospace;font-size:22px;color:#a8e6a3;margin:16px;">
+      Γνωρίζεις την Ασία<br>σαν να ζεις εκεί! 🌏
+    </div>
+    <div style="font-size:36px;margin:10px;">⭐ XP: <span id="trophy-xp" style="color:var(--gold)">0</span></div>
+    <button class="btn-pixel gold" onclick="resetGame()" style="margin-top:20px;">🔄 ΝΕΟ ΠΑΙΧΝΙΔΙ</button>
+    <div class="footer-credit" style="margin-top:20px;">© myspiderwebsite</div>
+  </div>
+</div>
+
+<script>
+// ===== GAME STATE =====
+let state = {
+  hearts: 3,
+  xp: 0,
+  completed: {},
+  currentQuiz: null,
+  currentQ: 0,
+  questions: [],
+  score: 0,
+  wrongThisRound: 0
+};
+
+// ===== QUESTION BANKS =====
+const questionBanks = {
+
+  identity: [
+    { q: "Ποια η έκταση της Ασίας;", opts: ["44.300.000 τ.χμ.", "30.200.000 τ.χμ.", "54.500.000 τ.χμ.", "20.000.000 τ.χμ."], a: 0, info: "Η Ασία είναι η ΜΕΓΑΛΥΤΕΡΗ ήπειρος!" },
+    { q: "Πόσοι κάτοικοι έχει η Ασία;", opts: ["1 δισεκατομμύριο", "2,5 δισεκατομμύρια", "3,87 δισεκατομμύρια", "5 δισεκατομμύρια"], a: 2, info: "Σχεδόν 4 δισεκατομμύρια άνθρωποι!" },
+    { q: "Σε ποια ημισφαίρια βρίσκεται κυρίως η Ασία;", opts: ["Νότιο & Δυτικό", "Βόρειο & Ανατολικό", "Νότιο & Ανατολικό", "Βόρειο & Δυτικό"], a: 1, info: "Κυρίως Βόρεια & Ανατολικά" },
+    { q: "Σε πόσες περιοχές χωρίζεται η Ασία;", opts: ["4", "5", "6", "7"], a: 2, info: "Έξι (6) περιοχές ανάλογα με μορφολογία, κλίμα, βλάστηση, ζώα." },
+    { q: "Ποια ήπειρος βρίσκεται δυτικά της Ασίας;", opts: ["Αμερική", "Αφρική", "Ευρώπη", "Αυστραλία"], a: 2, info: "Η Ευρώπη βρίσκεται δυτικά της Ασίας." },
+    { q: "Ποιες χερσόνησοι ανήκουν στην Ασία;", opts: ["Ιβηρική, Ιταλική", "Αραβική, Ινδική, Κορέας", "Σκανδιναβική, Βαλκανική", "Γροιλανδία, Αλάσκα"], a: 1, info: "Αραβική, Ινδική, Μαλαϊκή, Κορέας, Καμτσάτκα, Μικρά Ασία" },
+  ],
+
+  oceans: [
+    { q: "Ποιος ωκεανός βρίσκεται νότια της Ασίας;", opts: ["Ατλαντικός", "Ειρηνικός", "Ινδικός", "Αρκτικός"], a: 2, info: "Ο Ινδικός Ωκεανός βρίσκεται νότια." },
+    { q: "Ποιος ωκεανός βρίσκεται ανατολικά της Ασίας;", opts: ["Ατλαντικός", "Ειρηνικός", "Ινδικός", "Αρκτικός"], a: 1, info: "Ο Ειρηνικός Ωκεανός βρίσκεται ανατολικά." },
+    { q: "Πώς λέγεται αλλιώς η Αραβική Θάλασσα;", opts: ["Είναι τμήμα του Ειρηνικού", "Είναι τμήμα του Ινδικού", "Είναι τμήμα του Ατλαντικού", "Είναι ξεχωριστός ωκεανός"], a: 1, info: "Η Αραβική Θάλασσα είναι τμήμα του Ινδικού Ωκεανού." },
+    { q: "Ποια θάλασσα βρίσκεται μεταξύ Κίνας και Ιαπωνίας;", opts: ["Αραβική", "Κίτρινη/Σινική", "Κασπία", "Αράλη"], a: 1, info: "Η Σινική (Κίτρινη) Θάλασσα χωρίζει Κίνα και Ιαπωνία." },
+    { q: "Ποιος ωκεανός βρίσκεται βόρεια της Ασίας;", opts: ["Ειρηνικός", "Ατλαντικός", "Βόρειος Παγωμένος", "Ινδικός"], a: 2, info: "Ο Βόρειος Παγωμένος Ωκεανός είναι βόρεια της Ασίας." },
+    { q: "Η Βερίγγειος Θάλασσα χωρίζει:", opts: ["Ασία & Αφρική", "Ασία & Αμερική", "Ασία & Ευρώπη", "Ασία & Αυστραλία"], a: 1, info: "Η Βερίγγειος Θάλασσα χωρίζει Ασία και Αμερική." },
+  ],
+
+  relief: [
+    { q: "Ποιο είναι το ψηλότερο βουνό στον κόσμο;", opts: ["Ελμπρούζ", "Έβερεστ (Ιμαλάια)", "Ακόνκαγκουα", "Κ2"], a: 1, info: "Το Έβερεστ (8.849μ.) βρίσκεται στα Ιμαλάια!" },
+    { q: "Σε ποια οροσειρά ανήκει το Οροπέδιο Θιβέτ;", opts: ["Καύκασος", "Αλτάια", "Ιμαλάια / Καρακορούμ", "Τιέν Σαν"], a: 2, info: "Το Οροπέδιο Θιβέτ περιβάλλεται από Ιμαλάια και Καρακορούμ." },
+    { q: "Ποια είναι η μεγαλύτερη λίμνη της Ασίας (και του κόσμου);", opts: ["Λ. Βαϊκάλη", "Λ. Αράλη", "Κασπία Θάλασσα (λίμνη)", "Λ. Βαν"], a: 2, info: "Η Κασπία Θάλασσα είναι η μεγαλύτερη λίμνη στον κόσμο!" },
+    { q: "Ποιος ποταμός λέγεται και 'Κίτρινος Ποταμός';", opts: ["Γάγγης", "Χουάνγκ-Χο", "Τίγρης", "Ινδός"], a: 1, info: "Ο Χουάνγκ-Χο ονομάζεται Κίτρινος Ποταμός από το χρώμα της λάσπης." },
+    { q: "Ποια είναι η μεγαλύτερη έρημος της Ασίας;", opts: ["Τάκλα-Μακάν", "Αραβική", "Γκόμπι", "Σιβηρική"], a: 2, info: "Η Γκόμπι εκτείνεται στη Μογγολία και Κίνα." },
+    { q: "Ποιος ποταμός διασχίζει την Ινδία και είναι ιερός για τους Ινδουιστές;", opts: ["Ινδός", "Γάγγης", "Βραχμαπούτρα", "Τίγρης"], a: 1, info: "Ο Γάγγης είναι ιερός για τους Ινδουιστές." },
+  ],
+
+  regions: [
+    { q: "Η Σιβηρία ανήκει στην:", opts: ["Κεντρική Ασία", "Νότια Ασία", "Βόρεια Ασία", "Ανατολική Ασία"], a: 2, info: "Η Σιβηρία = Ασιατική Ρωσία = Βόρεια Ασία." },
+    { q: "Η Μέση Ανατολή είναι άλλο όνομα για:", opts: ["Νότια Ασία", "Δυτική Ασία", "Κεντρική Ασία", "ΝΑ Ασία"], a: 1, info: "Μέση Ανατολή = Δυτική Ασία" },
+    { q: "Η Ινδική χερσόνησος ανήκει στη:", opts: ["Κεντρική Ασία", "Ανατολική Ασία", "Νότια Ασία", "Δυτική Ασία"], a: 2, info: "Ινδική χερσόνησος = Νότια Ασία" },
+    { q: "Ποιο τμήμα της Ασίας περιλαμβάνει Ινδονησία, Φιλιππίνες, Βιετνάμ;", opts: ["Ανατολική Ασία", "Νοτιοανατολική Ασία", "Νότια Ασία", "Κεντρική Ασία"], a: 1, info: "Νοτιοανατολική Ασία = Βιρμανία, Ταϊλάνδη, Βιετνάμ, Φιλιππίνες, Ινδονησία κ.α." },
+    { q: "Η Μογγολία ανήκει στην:", opts: ["Βόρεια Ασία", "Κεντρική Ασία", "Ανατολική Ασία", "Δυτική Ασία"], a: 1, info: "Η Μογγολία ανήκει στην Κεντρική Ασία." },
+    { q: "Ποιο τμήμα της Ασίας περιλαμβάνει Ιαπωνία, Β. & Ν. Κορέα, Ταϊβάν;", opts: ["Νότια Ασία", "Κεντρική Ασία", "Ανατολική Ασία", "ΝΑ Ασία"], a: 2, info: "Ανατολική Ασία: Κίνα (ανατ.), Ιαπωνία, Κορέα, Ταϊβάν" },
+  ],
+
+  countries: [
+    { q: "Ποια χώρα είναι η πιο πολυπληθής στον κόσμο;", opts: ["Ινδία ή Κίνα", "ΗΠΑ", "Ρωσία", "Ινδονησία"], a: 0, info: "Η Ινδία και η Κίνα διεκδικούν τη 1η θέση με ~1,4 δισ. ο καθένας." },
+    { q: "Ποια χώρα της Κεντρικής Ασίας έχει στο τέλος -στάν;", opts: ["Ιορδανία", "Καζακστάν", "Βιετνάμ", "Ιαπωνία"], a: 1, info: "Καζακστάν, Ουζμπεκιστάν, Τουρκμενιστάν, Τατζικιστάν, Κιργιστάν." },
+    { q: "Ποια χώρα αποτελεί νησιωτικό τόξο στην Ανατολική Ασία;", opts: ["Μογγολία", "Καζακστάν", "Ιαπωνία", "Νεπάλ"], a: 2, info: "Η Ιαπωνία αποτελείται από νησιά." },
+    { q: "Σε ποιο τμήμα ανήκει η Σαουδική Αραβία;", opts: ["Νότια Ασία", "Κεντρική Ασία", "Δυτική Ασία (Μ.Α.)", "ΝΑ Ασία"], a: 2, info: "Σαουδική Αραβία = Δυτική Ασία / Μέση Ανατολή" },
+    { q: "Ποια γειτονική χώρα με το Νεπάλ φιλοξενεί τα Ιμαλάια;", opts: ["Μπαγκλαντές", "Σρι Λάνκα", "Ινδία και Νεπάλ (μεταξύ τους)", "Καζακστάν"], a: 2, info: "Τα Ιμαλάια βρίσκονται μεταξύ Νεπάλ, Ινδίας, Κίνας, Μπουτάν." },
+    { q: "Ποια μικρή χώρα-νησί βρίσκεται στη ΝΑ Ασία κοντά στη Μαλαισία;", opts: ["Σιγκαπούρη", "Μαλδίβες", "Σρι Λάνκα", "Ταϊβάν"], a: 0, info: "Η Σιγκαπούρη είναι πολύ μικρή χώρα-πόλη στη ΝΑ Ασία." },
+  ],
+
+  mixed: [
+    { q: "Ποιος ωκεανός βρίσκεται ανατολικά της Ασίας;", opts: ["Ατλαντικός", "Ινδικός", "Ειρηνικός", "Αρκτικός"], a: 2, info: "Ειρηνικός = Ανατολικά" },
+    { q: "Πόσα τμήματα έχει η Ασία;", opts: ["4", "5", "6", "8"], a: 2, info: "Έξι τμήματα: Βόρεια, Δυτική, Κεντρική, Νότια, Ανατολική, ΝΑ" },
+    { q: "Ποια ήπειρος είναι μεγαλύτερη;", opts: ["Αφρική", "Ευρώπη", "Ασία", "Αμερική"], a: 2, info: "Ασία = μεγαλύτερη ήπειρος στον κόσμο" },
+    { q: "Ποια λίμνη είναι η βαθύτερη στον κόσμο;", opts: ["Κασπία", "Αράλη", "Βαϊκάλη", "Βαν"], a: 2, info: "Η Βαϊκάλη (Σιβηρία) είναι η βαθύτερη λίμνη στον κόσμο!" },
+    { q: "Ο Τίγρης και ο Ευφράτης ποτίζουν ποια χώρα;", opts: ["Ινδία", "Κίνα", "Ιράκ", "Αίγυπτο"], a: 2, info: "Τίγρης & Ευφράτης = Ιράκ (Μεσοποταμία)" },
+    { q: "Ποια νήσος ανήκει στη ΝΑ Ασία και είναι από τις μεγαλύτερες στον κόσμο;", opts: ["Ιαπωνία", "Ταϊβάν", "Βόρνεο/Ινδονησία", "Σρι Λάνκα"], a: 2, info: "Το Βόρνεο (Ινδονησία/Μαλαισία) είναι μια από τις μεγαλύτερες νήσους." },
+  ]
+};
+
+const topicLabels = {
+  identity: "📋 ΤΑΥΤΟΤΗΤΑ",
+  oceans:   "🌊 ΩΚΕΑΝΟΙ",
+  relief:   "🏔️ ΟΡΗ & ΠΟΤΑΜΟΙ",
+  regions:  "🗺️ ΤΜΗΜΑΤΑ",
+  countries:"🏳️ ΚΡΑΤΗ",
+  mixed:    "🎲 ΜΙΚΤΕΣ"
+};
+
+// ===== SCREEN MANAGEMENT =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+  document.getElementById(id).style.display = 'block';
+  updateHUD();
+}
+
+function showInfoScreen() {
+  showScreen('info-screen');
+}
+
+function updateHUD() {
+  document.getElementById('hud-hearts').textContent = state.hearts;
+  document.getElementById('hud-xp').textContent = state.xp;
+}
+
+// ===== QUIZ LOGIC =====
+function startQuiz(topic) {
+  state.currentQuiz = topic;
+  state.currentQ = 0;
+  state.score = 0;
+  state.wrongThisRound = 0;
+  state.questions = shuffle([...questionBanks[topic]]);
+  document.getElementById('quiz-topic-label').textContent = topicLabels[topic];
+  document.getElementById('q-total').textContent = state.questions.length;
+  showScreen('quiz-screen');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = state.questions[state.currentQ];
+  const total = state.questions.length;
+
+  document.getElementById('q-current').textContent = state.currentQ + 1;
+  document.getElementById('q-hearts').textContent = state.hearts;
+  document.getElementById('q-score').textContent = state.score;
+  document.getElementById('progress-fill').style.width = ((state.currentQ / total) * 100) + '%';
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('feedback-box').textContent = '';
+  document.getElementById('feedback-box').className = 'feedback-box';
+  document.getElementById('next-btn').style.display = 'none';
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  const shuffledOpts = shuffleWithIndex(q.opts);
+  shuffledOpts.forEach(({text, origIdx}) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = text;
+    btn.onclick = () => checkAnswer(origIdx === q.a, btn, q.info);
+    container.appendChild(btn);
+  });
+}
+
+function checkAnswer(correct, btn, info) {
+  // Disable all
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback-box');
+  if (correct) {
+    btn.classList.add('correct');
+    fb.textContent = '✔ Σωστά! ' + info;
+    fb.className = 'feedback-box good';
+    state.score++;
+    state.xp += 10;
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = '✘ Λάθος. ' + info;
+    fb.className = 'feedback-box bad';
+    state.hearts = Math.max(0, state.hearts - 1);
+    state.wrongThisRound++;
+    document.getElementById('q-hearts').textContent = state.hearts;
+    // Highlight correct
+    document.querySelectorAll('.option-btn').forEach((b, i) => {
+      if (i === /* find correct */ -1) b.classList.add('correct');
+    });
+  }
+
+  document.getElementById('q-score').textContent = state.score;
+
+  if (state.currentQ + 1 >= state.questions.length || state.hearts <= 0) {
+    document.getElementById('next-btn').textContent = 'ΑΠΟΤΕΛΕΣΜΑ ▶';
+  } else {
+    document.getElementById('next-btn').textContent = 'ΕΠΟΜΕΝΗ ▶';
+  }
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function nextQuestion() {
+  state.currentQ++;
+  if (state.currentQ >= state.questions.length || state.hearts <= 0) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  const total = state.questions.length;
+  const pct = state.score / total;
+  let stars = pct >= 0.8 ? '⭐⭐⭐' : pct >= 0.5 ? '⭐⭐' : '⭐';
+  let title = pct >= 0.8 ? '🎉 ΕΞΑΙΡΕΤΙΚΑ!' : pct >= 0.5 ? '👍 ΚΑΛΗ ΔΟΥΛΕΙΑ!' : '💪 ΠΡΟΣΠΑΘΗΣΕ ΞΑΝΑ!';
+  let msg = pct >= 0.8 ? 'Είσαι ειδικός/ή της Ασίας!' : pct >= 0.5 ? 'Σχεδόν τα κατάφερες!' : 'Διάβασε λίγο ακόμα και θα τα πας περίφημα!';
+
+  state.completed[state.currentQuiz] = true;
+  const doneEl = document.getElementById('done-' + state.currentQuiz);
+  if (doneEl) doneEl.style.display = 'block';
+
+  const xpGained = state.score * 10;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-stars').textContent = stars;
+  document.getElementById('result-score').textContent = state.score + '/' + total;
+  document.getElementById('result-xp').textContent = '+' + xpGained + ' XP';
+  document.getElementById('result-msg').textContent = msg;
+
+  showScreen('result-screen');
+  updateHUD();
+
+  // Check trophy
+  if (Object.keys(state.completed).length >= 6) {
+    setTimeout(() => {
+      document.getElementById('trophy-xp').textContent = state.xp;
+      showScreen('trophy-screen');
+    }, 2000);
+  }
+}
+
+function replayQuiz() {
+  startQuiz(state.currentQuiz);
+}
+
+function resetGame() {
+  state = { hearts: 3, xp: 0, completed: {}, currentQuiz: null, currentQ: 0, questions: [], score: 0, wrongThisRound: 0 };
+  document.querySelectorAll('.region-done').forEach(el => el.style.display = 'none');
+  showScreen('title-screen');
+}
+
+// ===== UTILS =====
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function shuffleWithIndex(arr) {
+  const indexed = arr.map((text, i) => ({text, origIdx: i}));
+  return shuffle(indexed);
+}
+
+// Init
+showScreen('title-screen');
+</script>
+</body>
+</html>
